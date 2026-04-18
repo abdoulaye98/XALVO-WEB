@@ -1,0 +1,220 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// NextAuth core models
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+  orders        Order[]
+  entitlements  Entitlement[]
+  downloadEvents DownloadEvent[]
+  auditEvents   AuditEvent[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// Store/catalog models
+model Product {
+  id          String          @id @default(cuid())
+  slug        String          @unique
+  titleEn     String
+  titleFr     String
+  summaryEn   String
+  summaryFr   String
+  posterImageKey String?
+  isActive    Boolean         @default(true)
+  versions    ProductVersion[]
+  orderItems  OrderItem[]
+  entitlements Entitlement[]
+  downloadEvents DownloadEvent[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model ProductVersion {
+  id          String        @id @default(cuid())
+  productId   String
+  version     String
+  changelogEn String?
+  changelogFr String?
+  assets      ProductAsset[]
+  createdAt   DateTime      @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, version])
+}
+
+model ProductAsset {
+  id            String  @id @default(cuid())
+  productVersionId String
+  fileKey       String  // R2/S3 object key
+  fileName      String
+  contentType   String?
+  bytes         Int?
+
+  productVersion ProductVersion @relation(fields: [productVersionId], references: [id], onDelete: Cascade)
+}
+
+// Commerce models
+model Order {
+  id            String      @id @default(cuid())
+  userId        String
+  status        OrderStatus @default(PAYMENT_PENDING)
+  currency      String      @default("USD")
+  subtotalCents Int         @default(0)
+  totalCents    Int         @default(0)
+  provider      String?     // twocheckout, paypal, bank_transfer
+  providerOrderId String?   // REFNO / provider order id
+  createdAt     DateTime    @default(now())
+  paidAt        DateTime?
+
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     OrderItem[]
+  payments  Payment[]
+  entitlements Entitlement[]
+  downloadEvents DownloadEvent[]
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String
+  quantity  Int     @default(1)
+  unitCents Int     @default(0)
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, productId])
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  orderId         String
+  provider        String        // twocheckout
+  providerOrderId String?       // REFNO
+  merchantOrderId String?       // internal order id passed to provider
+  rawEventId      String?       // dedupe key (provider event id)
+  status          PaymentStatus @default(PENDING)
+  amountCents     Int           @default(0)
+  currency        String        @default("USD")
+  capturedAt      DateTime?
+  createdAt       DateTime      @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([provider, providerOrderId])
+  @@index([rawEventId])
+}
+
+model WebhookEvent {
+  id         String   @id @default(cuid())
+  provider   String
+  eventId    String
+  payloadSha String
+  createdAt  DateTime @default(now())
+
+  @@unique([provider, eventId])
+}
+
+// Entitlements + downloads
+model Entitlement {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  orderId   String
+  grantedAt DateTime @default(now())
+  revokedAt DateTime?
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, productId])
+}
+
+model DownloadEvent {
+  id          String   @id @default(cuid())
+  userId      String
+  productId   String
+  orderId     String
+  ip          String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Restrict)
+}
+
+model AuditEvent {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  targetId  String?
+  metaJson  String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+enum OrderStatus {
+  PAYMENT_PENDING
+  PAID
+  FULFILLED
+  FAILED
+  CANCELED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+

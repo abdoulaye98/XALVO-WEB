@@ -1,26 +1,352 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Xalvo . — black canvas, high-contrast type (synced with tokens.css) */
+  --x-bg: #000000;
+  --x-fg: #fafafa;
+  --x-muted: rgba(250, 250, 250, 0.78);
+  --x-border: rgba(250, 250, 250, 0.18);
+  --x-accent: #ffc266;
+  --x-accent-2: #2dd4bf;
+  --x-cta-hot: #ff5c26;
+  --x-cta-hot-hover: #f05522;
+  /* Floating luxury nav (scroll offset for in-page anchors) */
+  --header-h: 4.75rem;
+  --x-nav-pill-bg: rgba(20, 20, 20, 0.82);
+  --x-nav-cta-bg: #e6f0f5;
+  --x-nav-cta-fg: #001a4d;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--x-bg);
+  --color-foreground: var(--x-fg);
+  --color-muted-foreground: var(--x-text-muted);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --x-bg: #000000;
+    --x-fg: #fafafa;
   }
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  background: var(--x-bg);
+  color: var(--x-fg);
+}
+
+/* Anchor scroll offset under sticky nav — balance with fixed header */
+.x-design-root {
+  scroll-padding-top: var(--header-h, 4.75rem);
+}
+
+/* Selection & focus: high contrast, on-brand (whole site) */
+::selection {
+  background: var(--x-contrast-selection-bg, rgba(255, 181, 71, 0.28));
+  color: var(--x-contrast-selection-fg, #0a0a0c);
+}
+
+:where(a, button, input, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--x-contrast-focus, var(--x-accent));
+  outline-offset: 3px;
+}
+
+/* Main column: vertical rhythm + typographic hierarchy inside page content */
+main.x-site-main {
+  position: relative;
+  isolation: isolate;
+}
+
+main.x-site-main::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  width: min(100%, 72rem);
+  height: var(--x-rhythm-stripe, 1px);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--x-accent) 45%, transparent) 22%,
+    color-mix(in srgb, var(--x-accent-2) 40%, transparent) 50%,
+    color-mix(in srgb, var(--x-accent) 35%, transparent) 78%,
+    transparent 100%
+  );
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 0;
+}
+
+main.x-site-main > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Shop + Services: no top hairline — those pages carry their own atmosphere */
+main.x-site-main:has(.x-omit-main-stripe)::before {
+  display: none;
+}
+
+/* Home: no accent hairline under nav */
+main.x-site-main:has(.x-omit-main-hairline)::before {
+  display: none;
+}
+
+main.x-site-main :where(h1) {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  color: var(--x-text-primary, var(--x-fg));
+}
+
+main.x-site-main :where(h2) {
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+  color: var(--x-text-primary, var(--x-fg));
+}
+
+main.x-site-main :where(h3) {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--x-text-primary, var(--x-fg));
+}
+
+main.x-site-main :where(p, li) {
+  line-height: var(--x-type-body-lh, 1.65);
+  color: var(--x-text-tertiary, color-mix(in srgb, var(--x-fg) 78%, transparent));
+}
+
+/* Optional utilities — pair with black sections for consistent type ramp */
+.x-type-display {
+  font-size: var(--x-type-display);
+  font-weight: 600;
+  line-height: var(--x-type-display-lh);
+  letter-spacing: -0.035em;
+  color: var(--x-text-primary);
+  text-wrap: balance;
+}
+
+.x-type-title {
+  font-size: var(--x-type-title);
+  font-weight: 600;
+  line-height: var(--x-type-title-lh);
+  letter-spacing: -0.028em;
+  color: var(--x-text-primary);
+  text-wrap: balance;
+}
+
+.x-type-lead {
+  font-size: var(--x-type-lead);
+  font-weight: 500;
+  line-height: var(--x-type-lead-lh);
+  color: var(--x-text-secondary);
+  text-wrap: pretty;
+}
+
+.x-type-body {
+  font-size: var(--x-type-body);
+  line-height: var(--x-type-body-lh);
+  color: var(--x-text-tertiary);
+}
+
+.x-type-muted {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--x-text-muted);
+}
+
+.x-type-caption {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: max(var(--x-type-caption), 10px);
+  line-height: 1.45;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--x-text-muted);
+}
+
+/* Eyebrow / kicker — typography only (no gradient bar) */
+.x-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: max(var(--x-type-caption, 0.75rem), 10px);
+  letter-spacing: var(--x-track-eyebrow, 0.26em);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--x-fg) 72%, transparent);
+}
+
+/* Nav capsule — balance + subtle focal glow (unity with CTA) */
+.x-site-nav-pill {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--x-fg) 14%, transparent),
+    0 12px 40px rgba(0, 0, 0, 0.5),
+    var(--x-focal-ambient, 0 -32px 100px -40px rgba(255, 92, 38, 0.14)),
+    var(--x-focal-ambient-cool, 0 40px 120px -50px rgba(34, 211, 238, 0.1));
+}
+
+/* Primary nav links — rhythm underline on hover (contrast without noise) */
+.x-nav-link {
+  position: relative;
+}
+
+.x-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--x-accent), transparent);
+  opacity: 0;
+  transform: scaleX(0.45);
+  transition:
+    opacity var(--x-duration-normal, 240ms) var(--x-ease-luxury, cubic-bezier(0.16, 1, 0.3, 1)),
+    transform var(--x-duration-normal, 240ms) var(--x-ease-luxury, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.x-nav-link:hover::after {
+  opacity: 0.85;
+  transform: scaleX(1);
+}
+
+/* Footer band — solid black (matches main canvas) */
+.x-site-footer {
+  position: relative;
+  background: #000;
+}
+
+.x-site-footer-card {
+  box-shadow: none;
+}
+
+/* Primary CTA (Log in, mobile auth) — emphasis + similarity with former “Start a project” */
+.x-cta-hot {
+  background: var(--x-cta-hot, #ff5c26);
+  box-shadow: var(--x-cta-hot-glow, 0 10px 36px rgba(255, 92, 38, 0.38));
+}
+
+.x-cta-hot:hover {
+  background: var(--x-cta-hot-hover, #f05522);
+  color: #fff;
+}
+
+/* Global text safety: keep content inside its frame */
+:where(h1, h2, h3, h4, h5, h6, p, li, a, span, blockquote, small, strong, em) {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+:where(pre, code) {
+  max-width: 100%;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+/* Continuous background canvas (no section blocks) */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+body::before {
+  background:
+    radial-gradient(1200px 800px at 15% 12%, rgba(167, 139, 250, 0.10), transparent 55%),
+    radial-gradient(900px 700px at 78% 18%, rgba(34, 211, 238, 0.08), transparent 55%),
+    radial-gradient(900px 700px at 60% 78%, rgba(255, 181, 71, 0.07), transparent 58%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.0), rgba(0, 0, 0, 0.65) 70%, rgba(0, 0, 0, 0.95));
+  filter: blur(0px);
+  opacity: 1;
+}
+
+body::after {
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.035), transparent 70%);
+  opacity: 0.25;
+  mix-blend-mode: overlay;
+}
+
+/* Hide system cursor when custom follower is active (desktop / fine pointer only) */
+@media (min-width: 768px) and (pointer: fine) {
+  body.xalvo-cursor-glow,
+  body.xalvo-cursor-glow * {
+    cursor: none !important;
+  }
+}
+
+/* Hero accent word: one signature (warm → cool), no rainbow loop */
+.x-hero-accent-word {
+  display: inline-block;
+  padding-bottom: 0.05em;
+  color: transparent;
+  background-image: linear-gradient(
+    118deg,
+    var(--x-cta-hot, #ff5c26) 0%,
+    var(--x-accent, #ffc266) 38%,
+    var(--x-accent-2, #2dd4bf) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 28px color-mix(in srgb, var(--x-cta-hot) 28%, transparent));
+}
+
+/* Services page: infinite ticker (duplicate halves, translate -50%) */
+@keyframes x-services-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.x-services-marquee-track {
+  animation: x-services-marquee 38s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .x-services-marquee-track {
+    animation: none;
+  }
+}
+
+/* About page: awards / partner wordmark strip */
+@keyframes x-about-awards-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.x-about-awards-track {
+  animation: x-about-awards-marquee 44s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .x-about-awards-track {
+    animation: none;
+  }
 }

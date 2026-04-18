@@ -1,0 +1,87 @@
+:root {
+  /* Color roles — black-first canvas, high-contrast foreground */
+  --x-bg: #000000;
+  --x-surface: #000000;
+  --x-fg: #fafafa;
+  --x-muted: rgba(250, 250, 250, 0.78);
+  --x-border: rgba(250, 250, 250, 0.18);
+  --x-accent: #ffc266; /* warm accent, slightly lifted for contrast on #000 */
+  --x-accent-2: #2dd4bf; /* teal readout on black */
+
+  /* Radii */
+  --x-r-xs: 10px;
+  --x-r-sm: 12px;
+  --x-r-md: 14px;
+  --x-r-lg: 18px;
+
+  /* Shadows (soft, premium) */
+  --x-shadow-sm: 0 10px 30px rgba(0, 0, 0, 0.28);
+  --x-shadow-md: 0 18px 60px rgba(0, 0, 0, 0.34);
+
+  /* Spacing scale (8pt) */
+  --x-space-1: 8px;
+  --x-space-2: 16px;
+  --x-space-3: 24px;
+  --x-space-4: 32px;
+  --x-space-5: 48px;
+  --x-space-6: 64px;
+  --x-space-7: 96px;
+
+  /* Motion tokens (locked) */
+  --x-duration-fast: 120ms;
+  --x-duration-normal: 240ms;
+  --x-duration-slow: 420ms;
+  --x-duration-cinematic: 800ms;
+  --x-ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /*
+   * Studio voice — maps to classic composition principles sitewide:
+   * Emphasis / Dominance → --x-focal-*, --x-cta-hot
+   * Unity / Rhythm → --x-rhythm-*, --x-track-*
+   * Hierarchy → --x-type-*
+   * Balance / Proportion → --x-measure-*, --x-space-*
+   * Contrast → --x-contrast-*
+   * Similarity (grouping) → --x-surface-*, shared radii & motion
+   */
+  --x-cta-hot: #ff5c26;
+  --x-cta-hot-hover: #f05522;
+  --x-cta-hot-glow: 0 10px 36px rgba(255, 92, 38, 0.38);
+
+  --x-focal-ambient: 0 -32px 100px -40px rgba(255, 92, 38, 0.14);
+  --x-focal-ambient-cool: 0 40px 120px -50px rgba(34, 211, 238, 0.1);
+
+  --x-rhythm-section-y: clamp(3rem, 7vw, 5.5rem);
+  --x-rhythm-stripe: 1px;
+
+  --x-track-eyebrow: 0.26em;
+  --x-track-nav: 0.22em;
+  --x-track-cta: 0.14em;
+
+  --x-type-display: clamp(2rem, 5vw, 4.25rem);
+  --x-type-title: clamp(1.5rem, 3.2vw, 2.75rem);
+  --x-type-lead: clamp(1rem, 1.1vw + 0.9rem, 1.125rem);
+  --x-type-body: 1rem;
+  --x-type-caption: 0.75rem;
+
+  /* Text scale on black — hierarchy without low-contrast grays */
+  --x-text-primary: #fafafa;
+  --x-text-secondary: rgba(250, 250, 250, 0.9);
+  --x-text-tertiary: rgba(250, 250, 250, 0.78);
+  --x-text-muted: rgba(250, 250, 250, 0.66);
+  --x-type-display-lh: 1.06;
+  --x-type-title-lh: 1.12;
+  --x-type-lead-lh: 1.55;
+  --x-type-body-lh: 1.65;
+
+  --x-measure-tight: 38rem;
+  --x-measure-prose: 42rem;
+  --x-measure-wide: 72rem;
+
+  --x-surface-glass: rgba(255, 255, 255, 0.06);
+  --x-surface-glass-strong: rgba(255, 255, 255, 0.09);
+
+  --x-contrast-focus: #ffc266;
+  --x-contrast-selection-bg: rgba(255, 198, 102, 0.42);
+  --x-contrast-selection-fg: #0a0a0c;
+}
+
